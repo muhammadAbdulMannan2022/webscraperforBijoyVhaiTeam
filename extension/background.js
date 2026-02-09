@@ -1,6 +1,6 @@
 // SHI Background Engine: Manages sequential scraping and Backend API Sync
 const BACKEND_URL = "https://backend-universal-tech.duckdns.org/api";
-const DEFAULT_SUBCATEGORY = "74199282-dd80-4b0b-9ced-c3d7757d2114";
+const DEFAULT_SUBCATEGORY = "42f46b2d-3ee9-4af6-82cb-7e57cdd2d3e8";
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === "start_gathering") {
@@ -182,7 +182,7 @@ async function syncProduct(p) {
         subcategory: DEFAULT_SUBCATEGORY,
         name: p.name,
         series: mainSpecs["Header / Brand"] || "Generic",
-        msrp: cleanPrice(genInfo["MSRP"] || p.price),
+        msrp: cleanPrice(p.price),
         price: cleanPrice(p.price),
         stock: parseInt(p.stock?.replace(/,/g, '') || "0"),
         is_in_stock: p.availability?.toLowerCase().includes('in stock') || true,
@@ -217,38 +217,43 @@ async function syncProduct(p) {
     const productId = prodData.data.id;
     console.log(`  -> Product Created (ID: ${productId})`);
 
-    // 2. Create Description Section
-    console.log("  -> POST /products-descriptions/");
-    const descRes = await fetch(`${BACKEND_URL}/products-descriptions/`, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify({
-            product: productId,
-            title: "Technical Specifications",
-            subtitle: "Hardware Details",
-            is_active: true,
-            display_order: 1
-        })
-    });
-    
-    if (!descRes.ok) throw new Error(`HTTP ${descRes.status} on Description creation`);
-    const descData = await descRes.json();
-    const descId = descData.data.id;
+    // 2. Clear out single description logic and loop through sections
+    let sectionOrder = 1;
+    for (const sectionName in p.detailedSpecs) {
+        console.log(`  -> Creating Section: ${sectionName}`);
+        
+        const descRes = await fetch(`${BACKEND_URL}/products-descriptions/`, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+                product: productId,
+                title: sectionName,
+                subtitle: "",
+                is_active: true,
+                display_order: sectionOrder++
+            })
+        });
 
-    // 3. Push Rows
-    console.log(`  -> Pushing Rows to Description ${descId}...`);
-    let order = 1;
-    for (const section in p.detailedSpecs) {
-        const rows = p.detailedSpecs[section];
-        for (const key in rows) {
+        if (!descRes.ok) {
+            console.error(`Failed to create description section: ${sectionName}`);
+            continue; 
+        }
+
+        const descData = await descRes.json();
+        const descId = descData.data.id;
+
+        // 3. Push Rows for THIS section
+        const sectionRows = p.detailedSpecs[sectionName];
+        let rowOrder = 1;
+        for (const key in sectionRows) {
             await fetch(`${BACKEND_URL}/products-description-rows/`, {
                 method: 'POST',
                 headers: headers,
                 body: JSON.stringify({
                     description: descId,
-                    key: `${section} - ${key}`,
-                    value: rows[key],
-                    display_order: order++
+                    key: key,
+                    value: sectionRows[key],
+                    display_order: rowOrder++
                 })
             });
         }
