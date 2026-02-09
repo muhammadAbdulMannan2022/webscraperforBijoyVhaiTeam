@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { width: 450px; font-family: 'Segoe UI', system-ui, sans-serif; padding: 15px; background: #f8fafc; color: #1e293b; }
+    h2 { margin: 0 0 10px 0; font-size: 16px; color: #0067b1; display: flex; align-items: center; gap: 8px; }
+    p { font-size: 11px; margin: 0 0 15px 0; color: #64748b; }
+    
+    .card { background: white; border-radius: 8px; border: 1px solid #e2e8f0; padding: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; }
+    
+    .settings-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+    .settings-row label { font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; }
+    .settings-row input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; }
+
+    .stats { display: flex; justify-content: space-around; background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
+    .stat-box { text-align: center; }
+    .stat-val { display: block; font-size: 18px; font-weight: bold; color: #0067b1; }
+    .stat-lbl { font-size: 9px; color: #64748b; text-transform: uppercase; }
+
+    button { 
+      width: 100%; border: none; padding: 12px; border-radius: 6px; 
+      font-weight: bold; cursor: pointer; font-size: 13px; margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+    
+    #gatherBtn { background: #0067b1; color: white; }
+    #gatherBtn.active { background: #ef4444; }
+    
+    #crawlBtn { background: #6cc04a; color: white; } 
+    #crawlBtn.active { background: #ef4444; }
+
+    #syncBtn { background: #8b5cf6; color: white; margin-top: 10px; }
+    #syncBtn:hover { background: #7c3aed; }
+
+    .secondary-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #downloadBtn { background: #eee; color: #333; font-size: 11px; }
+    #clearBtn { background: #fee2e2; color: #dc2626; font-size: 11px; }
+
+    #results { max-height: 200px; overflow-y: auto; font-size: 11px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px; }
+    .product { padding: 4px 0; border-bottom: 1px solid #f8fafc; display: flex; justify-content: space-between; }
+    .status-tag { font-weight: bold; font-size: 10px; }
+    .status-tag.completed { color: #6cc04a; }
+    .status-tag.pending { color: #f59e0b; }
+    .status-tag.synced { color: #8b5cf6; }
+    
+    .goal-progress { font-size: 10px; text-align: center; margin-bottom: 8px; color: #0369a1; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>1️ Build Queue</h2>
+    <div class="settings-row">
+      <label>Backend API Token</label>
+      <input type="password" id="apiToken" placeholder="Paste your token here...">
+    </div>
+    <p>Phase 1: Navigate search pages automatically to gather links.</p>
+    <button id="gatherBtn">Start Auto-Gathering</button>
+  </div>
+
+  <div class="card">
+    <h2>2️Detail Crawler & Sync</h2>
+    <div class="goal-progress" id="syncProgress">Target: 0/100 completed for auto-sync</div>
+    <div class="stats">
+      <div class="stat-box">
+        <span class="stat-val" id="totalCount">0</span>
+        <span class="stat-lbl">In List</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" id="queueCount">0</span>
+        <span class="stat-lbl">Deep Remaining</span>
+      </div>
+    </div>
+    
+    <button id="crawlBtn"> Start Deep Scrape</button>
+    <button id="syncBtn"> Force Manual API Sync</button>
+
+    <div class="secondary-btns">
+      <button id="downloadBtn"> Save JSON</button>
+      <button id="clearBtn">Reset All</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 600; font-size: 12px;">Live Status:</div>
+    <div id="results"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

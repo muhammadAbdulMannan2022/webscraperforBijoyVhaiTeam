@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "SHI Deep Scraper",
+  "version": "2.1",
+  "description": "Scans overview pages for links, then crawls them for full product specs.",
+  "permissions": ["activeTab", "scripting", "storage", "tabs", "notifications"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ]
+}
