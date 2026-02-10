@@ -1,6 +1,6 @@
 // SHI Background Engine: Manages sequential scraping and Backend API Sync
-const BACKEND_URL = "https://backend-universal-tech.duckdns.org/api";
-const DEFAULT_SUBCATEGORY = "42f46b2d-3ee9-4af6-82cb-7e57cdd2d3e8";
+const BACKEND_URL = "http://10.10.13.99:8006/api";
+const DEFAULT_SUBCATEGORY = "2495dab5-c99f-4075-9a65-81a2db74e5db";
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === "start_gathering") {
@@ -168,20 +168,23 @@ async function syncAllCompletedToBackend() {
 }
 
 async function syncProduct(p) {
-    const  apiToken  = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzcxMjQ0MTA1LCJpYXQiOjE3NzA2MzkzMDUsImp0aSI6ImMwYzgxOTI5MmE4NDQxZDBiOGM1M2NlNmY1NzViMmVhIiwidXNlcl9pZCI6ImFmYzA3NGJhLWNjMzMtNDYzNi1hYTdlLWVjMTU0M2JkMDFmOCJ9.iNo_UhBbr5CMJO_XDD35W-paV0JTqtxLRJniPWSTAKo"
+    const { apiToken, subcategory } = await chrome.storage.local.get(['apiToken', 'subcategory']);
     const headers = { 'Content-Type': 'application/json' };
     if (apiToken) {
         headers['Authorization'] = `Bearer ${apiToken}`;
     }
+
+    const targetSubcategory = subcategory || DEFAULT_SUBCATEGORY;
 
     const genInfo = p.detailedSpecs?.["General Information"] || {};
     const mainSpecs = p.detailedSpecs?.["Main Specifications"] || {};
 
     // 1. Create Product
     const productPayload = {
-        subcategory: DEFAULT_SUBCATEGORY,
+        subcategory: targetSubcategory,
         name: p.name,
         series: mainSpecs["Header / Brand"] || "Generic",
+        image_url: p.imageUrl || null,
         msrp: cleanPrice(p.price),
         price: cleanPrice(p.price),
         stock: parseInt(p.stock?.replace(/,/g, '') || "0"),

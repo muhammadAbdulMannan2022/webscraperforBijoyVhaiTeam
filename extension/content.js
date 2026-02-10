@@ -12,11 +12,14 @@ function scrapeOverview() {
         const inner = row.querySelector('.inner');
         const linkEl = row.querySelector('.srProdName a');
         
+        const imgEl = row.querySelector('.productPhoto');
+        
         findings.push({
             type: 'overview-link',
             name: inner?.getAttribute('data-prodname') || row.querySelector('.srProdName')?.innerText.trim(),
             shiPart: inner?.getAttribute('data-prodid') || row.querySelector('.srPart')?.innerText.replace('SHI Part #:', '').trim(),
             url: linkEl ? linkEl.href : null,
+            imageUrl: imgEl ? imgEl.src : null,
             mfrPart: row.querySelector('.srMFR')?.innerText.replace('Mfr Part #:', '').trim(),
             price: inner?.getAttribute('data-price') || row.querySelector('.srPrice')?.innerText.trim(),
             status: 'Pending'

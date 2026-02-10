@@ -11,6 +11,11 @@ async function updateUI() {
         apiTokenInput.value = res.apiToken;
     }
 
+    const subcategoryInput = document.getElementById('subcategory');
+    if (subcategoryInput && !subcategoryInput.value && res.subcategory) {
+        subcategoryInput.value = res.subcategory;
+    }
+
     const completed = allProducts.filter(p => p.status === 'Completed').length;
     document.getElementById('totalCount').innerText = allProducts.length;
     document.getElementById('queueCount').innerText = crawlQueue.length;
@@ -106,6 +111,11 @@ document.getElementById('clearBtn').addEventListener('click', async () => {
 // SAVE API TOKEN
 document.getElementById('apiToken').addEventListener('input', (e) => {
     chrome.storage.local.set({ apiToken: e.target.value });
+});
+
+// SAVE SUBCATEGORY
+document.getElementById('subcategory').addEventListener('input', (e) => {
+    chrome.storage.local.set({ subcategory: e.target.value });
 });
 
 setInterval(updateUI, 1000);
